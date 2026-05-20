@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HRMO Command Center</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="/face-api.min.js"></script>
+</head>
+
+<body class="form-page-body admin-body">
+
+    <div class="admin-header">
+        <h1 class="admin-title">⚙️ HRMO Command Center</h1>
+        <p class="admin-subtitle">Authorized Personnel Only</p>
+        <button class="btn-back btn-small" onclick="window.location.href='/'">Back to AI Assistant</button>
+    </div>
+
+    <div class="admin-grid">
+
+        <div class="admin-card">
+            <h3 class="card-title">👤 Biometric Employee Registration</h3>
+
+            <div class="webcam-container" id="webcamContainer">
+                <span id="camPlaceholder">Camera is OFF</span>
+                <video id="webcamVideo" class="webcam-video" autoplay muted></video>
+                <canvas id="adminCanvas" class="scanner-overlay"></canvas>
+            </div>
+            <button type="button" id="startCamBtn" class="btn-submit btn-camera" onclick="startCamera()">Turn On Camera</button>
+            <button type="button" id="scanBtn" class="btn-submit btn-scan" onclick="scanFace()">📸 Scan Face Geometry</button>
+            <div id="faceStatus" class="face-status">Face Data: Not Scanned</div>
+
+            <form id="registerForm" onsubmit="submitRegistration(event)">
+                <div class="form-group">
+                    <label>Full Name (e.g., Juan Dela Cruz):</label>
+                    <input type="text" id="regName" title="Employee Full Name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Assigned Shift Schedule:</label>
+                    <select id="regShift" class="kiosk-select shift-select" title="Shift Schedule">
+                        <option value="8:00 AM - 5:00 PM">Regular (8:00 AM - 5:00 PM)</option>
+                        <option value="7:00 AM - 4:00 PM">Utility (7:00 AM - 4:00 PM)</option>
+                        <option value="7:00 AM - 3:00 PM">Watchman Shift 1 (7:00 AM - 3:00 PM)</option>
+                        <option value="3:00 PM - 11:00 PM">Watchman Shift 2 (3:00 PM - 11:00 PM)</option>
+                        <option value="11:00 PM - 7:00 AM">Watchman Shift 3 (11:00 PM - 7:00 AM)</option>
+                    </select>
+                </div>
+                <div class="form-group flex-col">
+                    <label>Daily Wage Rate (₱):</label>
+                    <input type="number" id="regRate" value="477.00" step="0.01" title="Daily Rate">
+                </div>
+                <div class="flex-row">
+                    <div class="form-group flex-col">
+                        <label>Initial VL:</label>
+                        <input type="number" id="regVL" value="15" min="0" title="Initial Vacation Leave" required>
+                    </div>
+                    <div class="form-group flex-col">
+                        <label>Initial SL:</label>
+                        <input type="number" id="regSL" value="15" min="0" title="Initial Sick Leave" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">Register Employee</button>
+                <div id="reg-msg" class="response-msg"></div>
+            </form>
+        </div>
+
+        <div class="admin-card admin-card-red">
+            <h3 class="card-title">⏱️ Manual DTR Override</h3>
+            <p class="dtr-note">Use this for power outages or kiosk failures.</p>
+            <form id="dtrForm" onsubmit="submitDTR(event)">
+                <div class="form-group flex-col">
+                    <label for="dtrName">Employee Name:</label>
+                    <select id="dtrName" required>
+                        <option value="">-- Loading Employees... --</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Date:</label><input type="date" id="dtrDate" title="DTR Date" required></div>
+                <div class="flex-row">
+                    <div class="form-group flex-col">
+                        <label>AM Time In:</label>
+                        <input type="time" id="dtrAmIn" title="AM Time In">
+                    </div>
+                    <div class="form-group flex-col">
+                        <label>AM Time Out:</label>
+                        <input type="time" id="dtrAmOut" title="AM Time Out">
+                    </div>
+                </div>
+                <div class="flex-row">
+                    <div class="form-group flex-col">
+                        <label>PM Time In:</label>
+                        <input type="time" id="dtrPmIn" title="PM Time In">
+                    </div>
+                    <div class="form-group flex-col">
+                        <label>PM Time Out:</label>
+                        <input type="time" id="dtrPmOut" title="PM Time Out">
+                    </div>
+                </div>
+                <div class="flex-row">
+                    <div class="form-group flex-col">
+                        <label>OT Time In:</label>
+                        <input type="time" id="dtrOtIn" title="OT Time In">
+                    </div>
+                    <div class="form-group flex-col">
+                        <label>OT Time Out:</label>
+                        <input type="time" id="dtrOtOut" title="OT Time Out">
+                    </div>
+                </div>
+                <div class="form-group flex-col">
+                    <label>Remarks:</label>
+                    <input type="text" id="dtrRemarks" title="Remarks">
+                </div>
+
+                <button type="submit" class="btn-submit btn-save-dtr">Save Manual DTR</button>
+                <div id="dtr-msg" class="dtr-message-box"></div>
+            </form>
+        </div>
+
+        <div class="admin-card">
+            <h3 class="card-title">🖨️ Batch Print Monthly DTRs</h3>
+            <div class="flex-row batch-print-row">
+                <div class="form-group flex-col flex-1">
+                    <label for="printStartDate">Start Date:</label>
+                    <input type="date" id="printStartDate">
+                </div>
+                <div class="form-group flex-col flex-1">
+                    <label for="printEndDate">End Date:</label>
+                    <input type="date" id="printEndDate">
+                </div>
+                <div class="form-group flex-col flex-1">
+                    <button class="btn-submit btn-batch" onclick="printBatchDTR()">Generate Master Report</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-card admin-card-red admin-card-green">
+            <h3 class="card-title">💰 Generate Daily Wage Payroll</h3>
+            <div class="flex-row flex-row-bottom">
+                <div class="form-group flex-col flex-1">
+                    <label>Payroll Start Date:</label>
+                    <input type="date" id="payStartDate" title="Payroll Start Date">
+                </div>
+                <div class="form-group flex-col flex-1">
+                    <label>Payroll End Date:</label>
+                    <input type="date" id="payEndDate" title="Payroll End Date">
+                </div>
+                <div class="form-group flex-col flex-1">
+                    <button class="btn-submit btn-payroll" onclick="generatePayroll()">Generate Official Payroll</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <h3 class="card-title">📋 Master Employee Directory</h3>
+            <button class="btn-submit btn-small btn-refresh" onclick="loadEmployeeTable()">🔄 Refresh List</button>
+            <button class="btn-submit btn-small btn-export" onclick="exportToCSV()">📥 Export DTR (Excel/CSV)</button>
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Employee Name</th>
+                            <th>Shift Schedule</th>
+                            <th>VL / SL</th>
+                            <th>Face ID</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employeeTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <h3 class="card-title text-danger">🛠️ Database Maintenance: Merge Records</h3>
+            <p class="text-muted-small">Use this tool to fix typographical errors in employee names. This will move all time logs from the incorrect name to the correct registered employee.</p>
+            <div class="flex-row batch-print-row">
+                <div class="form-group flex-col flex-1">
+                    <label for="badNameSelect">Select the Typo (Incorrect Name):</label>
+                    <select id="badNameSelect">
+                        <option value="">-- Loading... --</option>
+                    </select>
+                </div>
+                <div class="form-group flex-col flex-1">
+                    <label for="goodNameSelect">Merge Into (Correct Name):</label>
+                    <select id="goodNameSelect">
+                        <option value="">-- Loading... --</option>
+                    </select>
+                </div>
+                <div class="form-group flex-col flex-1">
+                    <button class="btn-submit btn-batch btn-danger" onclick="mergeRecords()">Fix & Merge Logs</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT START -->
+    <script>
+        // --- BIOMETRIC AI LOGIC ---
+        let finalFaceDescriptor = null;
+        const video = document.getElementById('webcamVideo');
+        const statusText = document.getElementById('faceStatus');
+
+        async function loadAI() {
+            try {
+                statusText.innerText = "Loading AI Models...";
+                statusText.style.color = "#ffc107"; 
+                await faceapi.nets.tinyFaceDetector.loadFromUri('/models');
+                await faceapi.nets.faceLandmark68Net.loadFromUri('/models');
+                await faceapi.nets.faceRecognitionNet.loadFromUri('/models');
+                statusText.innerText = "AI Ready. Turn on camera.";
+                statusText.style.color = "#6c757d"; 
+            } catch (err) {
+                statusText.innerText = "Error: Could not load AI models.";
+                statusText.style.color = "#dc3545";
+            }
+        }
+
+        loadAI();
+
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = stream;
+                document.getElementById('camPlaceholder').style.display = 'none';
+                video.style.display = 'block';
+                document.getElementById('startCamBtn').style.display = 'none';
+                document.getElementById('scanBtn').style.display = 'block';
+                statusText.innerText = "Camera ON. Look at the lens and click Scan.";
+
+                video.addEventListener('playing', () => {
+                    const canvas = document.getElementById('adminCanvas');
+                    const displaySize = { width: video.offsetWidth, height: video.offsetHeight };
+                    faceapi.matchDimensions(canvas, displaySize);
+
+                    setInterval(async () => {
+                        const detections = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions());
+                        const resizedDetections = faceapi.resizeResults(detections, displaySize);
+                        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+
+                        resizedDetections.forEach(result => {
+                            const rawBox = result.box || result.detection.box;
+                            const padX = rawBox.width * 0.20;
+                            const padY = rawBox.height * 0.35;
+                            const customBox = {
+                                x: rawBox.x - (padX / 2),
+                                y: rawBox.y - (padY * 0.65),
+                                width: rawBox.width + padX,
+                                height: rawBox.height + padY
+                            };
+                            const drawBox = new faceapi.draw.DrawBox(customBox, {
+                                label: '', boxColor: '#00d2ff', lineWidth: 3
+                            });
+                            drawBox.draw(canvas);
+                        });
+                    }, 100);
+                });
+            } catch (err) {
+                alert("Camera access denied!");
+            }
+        }
+
+        async function scanFace() {
+            statusText.innerText = "Analyzing Face...";
+            statusText.style.color = "#ffc107";
+
+            const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+                .withFaceLandmarks()
+                .withFaceDescriptor();
+
+            if (detection) {
+                finalFaceDescriptor = Array.from(detection.descriptor);
+                statusText.innerText = "✅ Face Scanned Successfully!";
+                statusText.style.color = "#28a745"; 
+            } else {
+                statusText.innerText = "❌ No face detected. Please look directly at the camera.";
+                statusText.style.color = "#dc3545"; 
+            }
+        }
+
+        // --- STANDARD FORM LOGIC ---
+        function showMessage(elementId, isSuccess, text) {
+            const el = document.getElementById(elementId);
+            el.style.display = 'block';
+            el.className = 'response-msg ' + (isSuccess ? 'success-text' : 'error-text');
+            el.innerText = text;
+            setTimeout(() => el.style.display = 'none', 5000);
+        }
+
+        async function submitRegistration(event) {
+            event.preventDefault();
+            if (!finalFaceDescriptor) { alert("You must scan the employee's face before registering them!"); return; }
+
+            try {
+                const checkRes = await fetch('/api/employees');
+                const checkData = await checkRes.json();
+
+                if (checkData.success && checkData.employees.length > 0) {
+                    const labeledDescriptors = checkData.employees.map(emp => {
+                        return new faceapi.LabeledFaceDescriptors(emp.name, [new Float32Array(JSON.parse(emp.face_descriptor))]);
+                    });
+
+                    const faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.4);
+                    const match = faceMatcher.findBestMatch(new Float32Array(finalFaceDescriptor));
+
+                    if (match.label !== 'unknown') {
+                        const formattedMatch = match.label.replace(/\b\w/g, char => char.toUpperCase());
+                        alert(`🛑 SECURITY ALERT: Registration Denied!\nThis face is already registered in the system under the name: ${formattedMatch}.`);
+                        return; 
+                    }
+                }
+            } catch (err) {
+                console.error("Error checking for duplicate faces.");
+            }
+
+            const data = {
+                name: document.getElementById('regName').value,
+                shift: document.getElementById('regShift').value,
+                vacation: parseInt(document.getElementById('regVL').value),
+                sick: parseInt(document.getElementById('regSL').value),
+                faceDescriptor: finalFaceDescriptor,
+                dailyRate: document.getElementById('regRate').value
+            };
+
+            try {
+                const response = await fetch('/api/admin/add-employee', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                const result = await response.json();
+                showMessage('reg-msg', result.success, result.message);
+
+                if (result.success) {
+                    document.getElementById('registerForm').reset();
+                    finalFaceDescriptor = null;
+                    statusText.innerText = "Face Data: Not Scanned";
+                    statusText.style.color = "#dc3545";
+                    loadEmployeeTable();
+                }
+            } catch (error) { showMessage('reg-msg', false, "Server connection error."); }
+        }
+
+        // --- LOAD MASTER DIRECTORY & POPULATE DROPDOWNS ---
+        async function loadEmployeeTable() {
+            try {
+                const response = await fetch('/api/admin/employees');
+                const data = await response.json();
+                const tbody = document.querySelector('.admin-card table tbody');
+                tbody.innerHTML = '';
+                const dtrSelect = document.getElementById('dtrName');
+                dtrSelect.innerHTML = '<option value="">-- Select Registered Employee --</option>';
+
+                if (data.success && data.employees.length > 0) {
+                    data.employees.forEach(emp => {
+                        const formattedName = emp.name.replace(/\b\w/g, char => char.toUpperCase());
+                        dtrSelect.innerHTML += `<option value="${formattedName}">${formattedName}</option>`;
+                        const tr = document.createElement('tr');
+                        const bioBadge = emp.face_descriptor ? `<span class="badge badge-green">Yes</span>` : `<span class="badge badge-red">No</span>`;
+
+                        tr.innerHTML = `
+                            <td>${emp.id}</td>
+                            <td><strong>${formattedName}</strong></td>
+                            <td style="color: #495057; font-size: 0.9em;">🕒 ${emp.shift || '8:00 AM - 5:00 PM'}</td>
+                            <td>${emp.vacation} / ${emp.sick}</td>
+                            <td>${bioBadge}</td>
+                            <td>
+                                <button class="btn-edit" onclick='openEditModal(${JSON.stringify(emp).replace(/'/g, "&#39;")})'>⚙️ Edit</button>
+                                <button class="btn-print" onclick="printEmployeeDTR('${emp.name}')">🖨️ Print DTR</button>
+                                <button class="btn-delete" onclick="deleteEmployee(${emp.id}, '${formattedName}')">Delete</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="6">No employees registered yet.</td></tr>`;
+                }
+            } catch (err) { console.error("Failed to load employees:", err); }
+        }
+
+        async function submitDTR(event) {
+            event.preventDefault();
+            const data = {
+                empName: document.getElementById('dtrName').value,
+                date: document.getElementById('dtrDate').value,
+                amIn: document.getElementById('dtrAmIn').value,
+                amOut: document.getElementById('dtrAmOut').value,
+                pmIn: document.getElementById('dtrPmIn').value,
+                pmOut: document.getElementById('dtrPmOut').value,
+                otIn: document.getElementById('dtrOtIn').value,   
+                otOut: document.getElementById('dtrOtOut').value,  
+                remarks: document.getElementById('dtrRemarks').value
+            };
+
+            try {
+                const response = await fetch('/api/admin/manual-dtr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                const result = await response.json();
+                showMessage('dtr-msg', result.success, result.message);
+                if (result.success) document.getElementById('dtrForm').reset();
+            } catch (error) { showMessage('dtr-msg', false, "Server connection error."); }
+        }
+
+        async function deleteEmployee(id, name) {
+            if (confirm(`⚠️ Are you sure you want to permanently delete ${name} from the system?`)) {
+                try {
+                    await fetch(`/api/admin/employees/${id}`, { method: 'DELETE' });
+                    loadEmployeeTable(); 
+                } catch (err) {
+                    alert("Error deleting employee.");
+                }
+            }
+        }
+
+        // --- INDIVIDUAL PRINTABLE DTR LOGIC ---
+        async function printEmployeeDTR(empName) {
+            try {
+                const response = await fetch('/api/admin/attendance');
+                const data = await response.json();
+
+                if (!data.success) { alert("Failed to load attendance data."); return; }
+
+                const lowerName = empName.toLowerCase();
+                const empLogs = data.logs.filter(log => log.emp_name.toLowerCase() === lowerName);
+
+                if (empLogs.length === 0) {
+                    alert(`No attendance records found for ${empName.toUpperCase()}.`);
+                    return;
+                }
+
+                const formattedName = empName.replace(/\b\w/g, char => char.toUpperCase());
+                let printWindow = window.open('', '_blank');
+
+                let html = `
+                    <html>
+                    <head>
+                        <title>DTR - ${formattedName}</title>
+                        <style>
+                            body { font-family: 'Arial', sans-serif; padding: 40px; color: #333; }
+                            h2 { text-align: center; margin-bottom: 5px; font-size: 24px; }
+                            h4 { text-align: center; margin-top: 0; color: #555; font-weight: normal; }
+                            table { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 14px; }
+                            th, td { border: 1px solid #000; padding: 10px 5px; text-align: center; }
+                            th { background-color: #f8f9fa; font-weight: bold; }
+                            .signature-block { margin-top: 60px; text-align: right; padding-right: 40px; }
+                            .signature-line { border-bottom: 1px solid #000; width: 250px; display: inline-block; margin-bottom: 5px; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>DAILY TIME RECORD</h2>
+                        <h4>Employee Name: <strong>${formattedName}</strong></h4>
+                        
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>AM In</th>
+                                    <th>AM Out</th>
+                                    <th>PM In</th>
+                                    <th>PM Out</th>
+                                    <th>OT In</th>
+                                    <th>OT Out</th>
+                                    <th>OT Hrs</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                empLogs.forEach(log => {
+                    let calcOT = "0";
+                    if (log.ot_in && log.ot_out && log.ot_in !== "--" && log.ot_out !== "--") {
+                        const parseMinutes = (timeStr) => {
+                            const match = timeStr.match(/(\d+):(\d+)/);
+                            if (!match) return 0;
+                            let h = parseInt(match[1], 10);
+                            let m = parseInt(match[2], 10);
+                            if (timeStr.includes("PM") && h !== 12) h += 12;
+                            if (timeStr.includes("AM") && h === 12) h = 0;
+                            return (h * 60) + m;
+                        };
+                        const inMins = parseMinutes(log.ot_in);
+                        const outMins = parseMinutes(log.ot_out);
+                        if (outMins > inMins) calcOT = ((outMins - inMins) / 60).toFixed(2);
+                    }
+
+                    html += `
+                        <tr>
+                            <td><strong>${log.date}</strong></td>
+                            <td>${log.am_in || ''}</td>
+                            <td>${log.am_out || ''}</td>
+                            <td>${log.pm_in || ''}</td>
+                            <td>${log.pm_out || ''}</td>
+                            <td>${log.ot_in || ''}</td>
+                            <td>${log.ot_out || ''}</td>
+                            <td>${calcOT > 0 ? calcOT : ''}</td>
+                        </tr>
+                    `;
+                });
+
+                // 🔥 LIVE SERVER BLIND SPOT TRICK 🔥
+                html += `
+                            </tbody>
+                        </table>
+                        
+                        <div class="signature-block">
+                            <span class="signature-line"></span><br>
+                            <i>Employee Signature over Printed Name</i>
+                        </div>
+                    </${'body'}>
+                    </${'html'}>
+                `;
+
+                printWindow.document.write(html);
+                printWindow.document.close();
+                printWindow.onload = function () {
+                    printWindow.print();
+                };
+
+            } catch (err) {
+                console.error(err);
+                alert("Error generating DTR print view.");
+            }
+        }
+
+        // --- EXPORT TO EXCEL / CSV LOGIC ---
+        async function exportToCSV() {
+            try {
+                const response = await fetch('/api/admin/attendance');
+                const data = await response.json();
+
+                if (!data.success || data.logs.length === 0) {
+                    alert("No attendance records found to export.");
+                    return;
+                }
+
+                let csvContent = "Record ID,Employee Name,Date,AM In,AM Out,PM In,PM Out,OT In,OT Out,Overtime (Hrs),Remarks\n";
+
+                data.logs.forEach(log => {
+                    const name = log.emp_name.replace(/\b\w/g, char => char.toUpperCase());
+
+                    const amIn = log.am_in || "--";
+                    const amOut = log.am_out || "--";
+                    const pmIn = log.pm_in || "--";
+                    const pmOut = log.pm_out || "--";
+                    const otInStr = log.ot_in || "--";
+                    const otOutStr = log.ot_out || "--";
+                    const remarks = log.remarks || "";
+
+                    let ot = "0";
+                    if (log.ot_in && log.ot_out && log.ot_in !== "--" && log.ot_out !== "--") {
+                        const parseMinutes = (timeStr) => {
+                            const match = timeStr.match(/(\d+):(\d+)/);
+                            if (!match) return 0;
+                            let h = parseInt(match[1], 10);
+                            let m = parseInt(match[2], 10);
+                            if (timeStr.includes("PM") && h !== 12) h += 12;
+                            if (timeStr.includes("AM") && h === 12) h = 0;
+                            return (h * 60) + m;
+                        };
+
+                        const inMins = parseMinutes(log.ot_in);
+                        const outMins = parseMinutes(log.ot_out);
+
+                        if (outMins > inMins) {
+                            ot = ((outMins - inMins) / 60).toFixed(2);
+                        }
+                    }
+
+                    csvContent += `"${log.id}","${name}","${log.date}","${amIn}","${amOut}","${pmIn}","${pmOut}","${otInStr}","${otOutStr}","${ot}","${remarks}"\n`;
+                });
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement("a");
+                const url = URL.createObjectURL(blob);
+
+                link.setAttribute("href", url);
+                link.setAttribute("download", `HR_Attendance_DTR_${new Date().toISOString().split('T')[0]}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+            } catch (error) {
+                console.error("Export failed:", error);
+                alert("Failed to generate CSV file.");
+            }
+        }
+
+        // --- MASTER SYSTEM INITIALIZATION & MAINTENANCE TOOLS ---
+        window.addEventListener('DOMContentLoaded', () => {
+            loadEmployeeTable();
+            loadCleanupDropdowns();
+        });
+
+        async function loadCleanupDropdowns() {
+            try {
+                const empRes = await fetch('/api/admin/employees');
+                const empData = await empRes.json();
+                const goodSelect = document.getElementById('goodNameSelect');
+                goodSelect.innerHTML = '<option value="">-- Select Correct Employee --</option>';
+
+                if (empData.success) {
+                    empData.employees.forEach(emp => {
+                        const name = emp.name.replace(/\b\w/g, c => c.toUpperCase());
+                        goodSelect.innerHTML += `<option value="${name}">${name}</option>`;
+                    });
+                }
+
+                const attRes = await fetch('/api/admin/attendance-names');
+                const attData = await attRes.json();
+                const badSelect = document.getElementById('badNameSelect');
+                badSelect.innerHTML = '<option value="">-- Select Incorrect Typo --</option>';
+
+                if (attData.success) {
+                    attData.names.forEach(name => {
+                        const fName = name.replace(/\b\w/g, c => c.toUpperCase());
+                        badSelect.innerHTML += `<option value="${fName}">${fName}</option>`;
+                    });
+                }
+            } catch (e) { console.error("Failed to load cleanup dropdowns:", e); }
+        }
+
+        async function mergeRecords() {
+            const badName = document.getElementById('badNameSelect').value;
+            const goodName = document.getElementById('goodNameSelect').value;
+
+            if (!badName || !goodName) { alert("Please select both an incorrect name and a correct name."); return; }
+            if (badName === goodName) { alert("You cannot merge a name into itself!"); return; }
+
+            if (confirm(`CRITICAL ACTION:\nAre you sure you want to move all logs from "${badName}" to "${goodName}"?`)) {
+                try {
+                    const response = await fetch('/api/admin/merge-records', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ badName, goodName })
+                    });
+                    const result = await response.json();
+
+                    if (result.success) {
+                        alert("Records merged successfully!");
+                        loadCleanupDropdowns();
+                        loadEmployeeTable();
+                    } else {
+                        alert("Failed to merge records.");
+                    }
+                } catch (error) { alert("Server error during merge."); }
+            }
+        }
+
+        async function printBatchDTR() {
+            const startDate = document.getElementById('printStartDate').value;
+            const endDate = document.getElementById('printEndDate').value;
+
+            if (!startDate || !endDate) { alert("Please select both a Start Date and End Date."); return; }
+
+            try {
+                const response = await fetch('/api/admin/attendance');
+                const data = await response.json();
+                if (!data.success) { alert("Failed to load attendance data."); return; }
+
+                const employees = {};
+                data.logs.forEach(log => {
+                    if (log.date >= startDate && log.date <= endDate) {
+                        const empName = log.emp_name.replace(/\b\w/g, char => char.toUpperCase());
+                        if (!employees[empName]) employees[empName] = [];
+                        employees[empName].push(log);
+                    }
+                });
+
+                const empNames = Object.keys(employees);
+                if (empNames.length === 0) { alert("No attendance records found in this date range."); return; }
+
+                const chunks = [];
+                for (let i = 0; i < empNames.length; i += 3) {
+                    chunks.push(empNames.slice(i, i + 3));
+                }
+
+                let printWindow = window.open('', '_blank');
+                let html = `
+                    <html>
+                    <head>
+                        <title>Master DTR Batch Report</title>
+                        <style>
+                            @page { size: A4 landscape; margin: 10mm; }
+                            body { font-family: 'Arial', sans-serif; margin: 0; color: #333; font-size: 10px; }
+                            .page-sheet { display: flex; flex-direction: row; width: 100%; gap: 15px; page-break-after: always; }
+                            .dtr-card { flex: 1; min-width: 0; padding: 5px; }
+                            h2 { text-align: center; margin-bottom: 5px; font-size: 14px; text-transform: uppercase; }
+                            h4 { margin-top: 0; margin-bottom: 5px; color: #555; font-weight: normal; font-size: 11px; }
+                            table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 9px; }
+                            th, td { border: 1px solid #333; padding: 3px 1px; text-align: center; }
+                            th { background-color: #f0f0f0; font-weight: bold; }
+                            .header-info { border-bottom: 1px solid #333; padding-bottom: 5px; margin-bottom: 5px; }
+                        </style>
+                    </head>
+                    <body>
+                `;
+
+                chunks.forEach(chunk => {
+                    html += `<div class="page-sheet">`;
+                    chunk.forEach(empName => {
+                        const empLogs = employees[empName];
+                        html += `
+                            <div class="dtr-card">
+                                <h2>ATTENDANCE REPORT</h2>
+                                <div class="header-info">
+                                    <h4><strong>Name:</strong> ${empName}</h4>
+                                    <h4><strong>Date:</strong> ${startDate} to ${endDate}</h4>
+                                </div>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th rowspan="2">Date</th>
+                                            <th colspan="2">AM</th><th colspan="2">PM</th><th colspan="2">OT</th><th rowspan="2">Hrs</th>
+                                        </tr>
+                                        <tr>
+                                            <th>In</th><th>Out</th><th>In</th><th>Out</th><th>In</th><th>Out</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                        `;
+
+                        let currDate = new Date(startDate);
+                        const end = new Date(endDate);
+
+                        while (currDate <= end) {
+                            const dateString = currDate.toISOString().split('T')[0];
+                            const dayNum = String(currDate.getDate()).padStart(2, '0');
+                            const dayName = currDate.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
+                            const displayDate = `${dayNum} ${dayName}`;
+
+                            const log = empLogs.find(l => l.date === dateString);
+
+                            if (log) {
+                                let calcOT = "";
+                                if (log.ot_in && log.ot_out && log.ot_in !== "--" && log.ot_out !== "--") {
+                                    const parseMins = (str) => {
+                                        const m = str.match(/(\d+):(\d+)/);
+                                        if (!m) return 0;
+                                        let h = parseInt(m[1]), min = parseInt(m[2]);
+                                        if (str.includes("PM") && h !== 12) h += 12;
+                                        if (str.includes("AM") && h === 12) h = 0;
+                                        return (h * 60) + min;
+                                    };
+                                    const inMins = parseMins(log.ot_in);
+                                    const outMins = parseMins(log.ot_out);
+                                    if (outMins > inMins) calcOT = ((outMins - inMins) / 60).toFixed(2);
+                                }
+                                html += `<tr><td><strong>${displayDate}</strong></td><td>${log.am_in || ''}</td><td>${log.am_out || ''}</td><td>${log.pm_in || ''}</td><td>${log.pm_out || ''}</td><td>${log.ot_in || ''}</td><td>${log.ot_out || ''}</td><td><strong>${calcOT}</strong></td></tr>`;
+                            } else {
+                                html += `<tr><td><strong>${displayDate}</strong></td><td colspan="7" style="color:#666; font-style:italic;">Absent</td></tr>`;
+                            }
+                            currDate.setDate(currDate.getDate() + 1);
+                        }
+                        html += `</tbody></table><div style="margin-top:20px; text-align:right; padding-right:10px;"><span style="border-bottom: 1px solid #000; width: 120px; display: inline-block;"></span><br><i>Employee Signature</i></div></div>`;
+                    });
+                    html += `</div>`;
+                });
+
+                // 🔥 LIVE SERVER BLIND SPOT TRICK 🔥
+                html += `</${'body'}></${'html'}>`;
+                
+                printWindow.document.write(html);
+                printWindow.document.close();
+                setTimeout(() => { printWindow.print(); }, 500);
+
+            } catch (err) { alert("Error generating batch DTR report."); }
+        }
+
+        // --- IRONCLAD TIME PARSER HELPER ---
+        function parseTimeStr(timeStr) {
+            if (!timeStr) return null;
+            let str = String(timeStr).trim().toLowerCase();
+            if (str === '' || str === 'absent' || str === '-' || str === 'null' || str === '00:00' || str === '00:00:00') { return null; }
+            let match = str.match(/(\d+):(\d+)(?::\d+)?\s*(am|pm)?/i);
+            if (!match) return null;
+            let hrs = parseInt(match[1], 10);
+            let mins = parseInt(match[2], 10);
+            if (hrs === 0 && mins === 0) return null;
+            let period = match[3] ? match[3].toLowerCase() : null;
+            if (period === 'pm' && hrs !== 12) hrs += 12;
+            if (period === 'am' && hrs === 12) hrs = 0;
+            return hrs * 60 + mins; 
+        }
+
+        // --- OFFICIAL DOSU PAYROLL GENERATOR (MASTER VERSION) ---
+        async function generatePayroll() {
+            const startDate = document.getElementById('payStartDate').value;
+            const endDate = document.getElementById('payEndDate').value;
+
+            if (!startDate || !endDate) { alert("Please select a date range for the payroll."); return; }
+
+            try {
+                const [empRes, attRes] = await Promise.all([
+                    fetch('/api/admin/employees'),
+                    fetch('/api/admin/attendance')
+                ]);
+
+                const empData = await empRes.json();
+                const attData = await attRes.json();
+
+                if (!empData.success || !attData.success) { alert("Data fetch failed."); return; }
+
+                const payrollRecords = [];
+
+                let sumDays = 0, sumBasic = 0, sumPremium = 0, sumGross = 0;
+                let sumSSS = 0, sumPagibig = 0, sumPhil = 0, sumLoan = 0;
+                let sumCoop = 0, sumTax10 = 0, sumTax3 = 0, sumTotalDed = 0;
+                let grandTotalNet = 0;
+                let sumTardiness = 0;
+                let sumOverpayment = 0;
+                let sumTotCol = 0;
+
+                const startDay = parseInt(startDate.split('-')[2], 10);
+                const endDay = parseInt(endDate.split('-')[2], 10);
+                const isFirstHalf = (startDay <= 15);
+                const isSecondHalf = (endDay >= 16);
+
+                empData.employees.forEach((emp, index) => {
+                    const formattedName = emp.name.replace(/\b\w/g, char => char.toUpperCase());
+                    const dailyRate = emp.daily_rate || 477.00;
+                    const premiumPct = emp.premium_pct || 0.20;
+
+                    const empLogs = attData.logs.filter(log =>
+                        log.emp_name.toLowerCase() === emp.name.toLowerCase() &&
+                        log.date >= startDate && log.date <= endDate &&
+                        (log.am_in || log.pm_in)
+                    );
+
+                    if (empLogs && empLogs.length > 0) {
+                        const perMinuteRate = dailyRate / 480; 
+                        let mergedLogs = {};
+                        empLogs.forEach(rawLog => {
+                            let d = rawLog.date;
+                            if (!d) return;
+                            
+                            if (!mergedLogs[d]) {
+                                mergedLogs[d] = { am_in: null, am_out: null, pm_in: null, pm_out: null };
+                            }
+                            
+                            if (rawLog.am_in) mergedLogs[d].am_in = rawLog.am_in;
+                            if (rawLog.am_out) mergedLogs[d].am_out = rawLog.am_out;
+                            if (rawLog.pm_in) mergedLogs[d].pm_in = rawLog.pm_in;
+                            if (rawLog.pm_out) mergedLogs[d].pm_out = rawLog.pm_out;
+                            
+                            if (rawLog.time_in) mergedLogs[d].am_in = rawLog.time_in;
+                            if (rawLog.time_out) mergedLogs[d].am_out = rawLog.time_out;
+                        });
+
+                        let actualDaysWorked = 0;
+                        let totalLateUndertimeMins = 0;
+
+                        Object.values(mergedLogs).forEach(log => {
+                            let tIn1 = parseTimeStr(log.am_in);
+                            let tOut1 = parseTimeStr(log.am_out);
+                            let tIn2 = parseTimeStr(log.pm_in);
+                            let tOut2 = parseTimeStr(log.pm_out);
+
+                            if (tIn1 === null && tOut1 === null && tIn2 === null && tOut2 === null) {
+                                return; 
+                            }
+
+                            actualDaysWorked += 1; 
+
+                            let expIn1, expOut1, expIn2, expOut2;
+                            let isStraightShift = false;
+                            
+                            if (emp.shift === 'Watchman' || emp.position === 'Watchman') {
+                                isStraightShift = true;
+                                let firstLog = tIn1 !== null ? tIn1 : tIn2;
+                                
+                                if (firstLog !== null) {
+                                    if (firstLog >= 240 && firstLog <= 600) { 
+                                        expIn1 = 7 * 60; expOut1 = 15 * 60; 
+                                    } else if (firstLog >= 780 && firstLog <= 1140) { 
+                                        expIn1 = 15 * 60; expOut1 = 23 * 60; 
+                                    } else { 
+                                        expIn1 = 23 * 60; expOut1 = 7 * 60 + 1440; 
+                                        if (tIn1 !== null && tIn1 < 720) tIn1 += 1440;
+                                        if (tOut1 !== null && tOut1 < 720) tOut1 += 1440;
+                                        if (tIn2 !== null && tIn2 < 720) tIn2 += 1440;
+                                        if (tOut2 !== null && tOut2 < 720) tOut2 += 1440;
+                                    }
+                                }
+                            } 
+                            else if (emp.position === 'Utility Worker' || emp.shift === 'Utility') {
+                                expIn1 = 7 * 60;  expOut1 = 11 * 60;
+                                expIn2 = 12 * 60; expOut2 = 16 * 60;
+                            } 
+                            else {
+                                expIn1 = 8 * 60;  expOut1 = 12 * 60;
+                                expIn2 = 13 * 60; expOut2 = 17 * 60;
+                            }
+
+                            let dailyDeficit = 0;
+
+                            if (isStraightShift) {
+                                let expectedMins = expOut1 - expIn1; 
+                                let workedMins = 0;
+                                
+                                if (tIn1 !== null && tOut1 !== null) {
+                                    let start = Math.max(tIn1, expIn1);
+                                    let end = Math.min(tOut1, expOut1);
+                                    if (end > start) workedMins = end - start;
+                                }
+                                dailyDeficit += (expectedMins - workedMins);
+                                
+                            } else {
+                                let amExpected = expOut1 - expIn1; 
+                                let pmExpected = expOut2 - expIn2; 
+                                
+                                let amWorked = 0;
+                                let pmWorked = 0;
+
+                                if (tIn1 !== null && tOut1 !== null) {
+                                    let start = Math.max(tIn1, expIn1);
+                                    let end = Math.min(tOut1, expOut1);
+                                    if (end > start) amWorked = end - start;
+                                }
+
+                                if (tIn2 !== null && tOut2 !== null) {
+                                    let start = Math.max(tIn2, expIn2);
+                                    let end = Math.min(tOut2, expOut2);
+                                    if (end > start) pmWorked = end - start;
+                                }
+
+                                dailyDeficit += (amExpected - amWorked);
+                                dailyDeficit += (pmExpected - pmWorked);
+                            }
+                            
+                            if (dailyDeficit >= 480) {
+                                actualDaysWorked -= 1; 
+                                dailyDeficit = 0;      
+                            }
+
+                            totalLateUndertimeMins += dailyDeficit;        
+                        });
+
+                        const basicPay = dailyRate * actualDaysWorked;
+                        const tardinessAmt = totalLateUndertimeMins * perMinuteRate;
+                        const overpaymentAmt = 0.00; 
+
+                        const totalCollected = basicPay - tardinessAmt - overpaymentAmt;
+                        const premium = totalCollected * premiumPct;
+                        const grossAmount = totalCollected + premium;
+
+                        const optSss = (emp.opt_sss === undefined || emp.opt_sss === null) ? 1 : Number(emp.opt_sss);
+                        const optPhil = (emp.opt_philhealth === undefined || emp.opt_philhealth === null) ? 1 : Number(emp.opt_philhealth);
+                        const optPagibig = (emp.opt_hdmf_prem === undefined || emp.opt_hdmf_prem === null) ? 1 : Number(emp.opt_hdmf_prem);
+                        const optLoan = (emp.opt_hdmf_loan === undefined || emp.opt_hdmf_loan === null) ? 1 : Number(emp.opt_hdmf_loan);
+
+                        const sss = (optSss === 1 && isSecondHalf) ? 760.00 : 0.00;
+                        const philhealth = (optPhil === 1 && isFirstHalf) ? 500.00 : 0.00;
+                        const pagibig = (optPagibig === 1 && isFirstHalf) ? 200.00 : 0.00;
+                        const hdmfLoan = (optLoan === 1 && isFirstHalf) ? 200.00 : 0.00;
+
+                        const tax10 = emp.ded_tax || 0.00;
+                        const tax3 = 0.00;
+                        const coop = emp.ded_coop || 0.00;
+
+                        const totalDed = sss + pagibig + philhealth + hdmfLoan + coop + tax10 + tax3;
+                        const netAmount = grossAmount - totalDed;
+
+                        grandTotalNet += netAmount;
+                        sumDays += Number(actualDaysWorked);
+                        sumBasic += Number(basicPay);
+                        sumSSS += Number(sss);
+                        sumTotalDed += Number(totalDed);
+                        sumPagibig += Number(pagibig);
+                        sumPhil += Number(philhealth);
+                        sumLoan += Number(hdmfLoan);
+
+                        sumCoop += Number(coop);
+                        sumTax10 += Number(tax10);
+                        sumTax3 += Number(tax3);
+                        sumTardiness += Number(tardinessAmt);
+                        sumOverpayment += Number(overpaymentAmt);
+                        sumTotCol += Number(totalCollected);
+                        sumPremium += Number(premium);
+                        sumGross += Number(grossAmount);
+
+                        payrollRecords.push({
+                            no: index + 1,
+                            name: formattedName,
+                            position: emp.shift === 'Watchman' ? 'Watchman' : 'Utility Worker',
+                            rate: dailyRate.toFixed(2),
+                            days: actualDaysWorked.toFixed(2),
+                            basic: basicPay.toFixed(2),
+                            tardiness: tardinessAmt.toFixed(2),
+                            overpayment: overpaymentAmt.toFixed(2),
+                            totCol: totalCollected.toFixed(2),
+                            premium: premium.toFixed(2),
+                            gross: grossAmount.toFixed(2),
+                            sss: sss.toFixed(2),
+                            pagibig: pagibig.toFixed(2),
+                            philhealth: philhealth.toFixed(2),
+                            hdmfLoan: hdmfLoan.toFixed(2),
+                            asso: "0.00",
+                            igp: "0.00",
+                            coop: Number(coop).toFixed(2),
+                            tax10: Number(tax10).toFixed(2),
+                            tax3: Number(tax3).toFixed(2),
+                            totalDed: totalDed.toFixed(2),
+                            net: netAmount.toFixed(2) 
+                        });       
+                    }
+                });
+
+                const tableBody = document.getElementById('stagingTableBody');
+                tableBody.innerHTML = ''; 
+
+                payrollRecords.forEach((record, idx) => {
+                    let rowHtml = `
+                        <tr>
+                            <td class="staging-td"><input type="checkbox" id="chk_${idx}" class="staging-checkbox" checked></td>
+                            <td class="staging-td staging-td-name">${record.name}</td>
+                            <td class="staging-td staging-td-gross">₱<span id="gross_${idx}">${record.gross}</span></td>
+                            <td class="staging-td"><input type="number" id="sss_${idx}" class="staging-input-number" value="${record.sss}"></td>
+                            <td class="staging-td"><input type="number" id="phil_${idx}" class="staging-input-number" value="${record.philhealth}"></td>
+                            <td class="staging-td"><input type="number" id="hdmf_${idx}" class="staging-input-number" value="${record.pagibig}"></td>
+                            <td class="staging-td"><input type="number" id="loan_${idx}" class="staging-input-number" value="${record.hdmfLoan}"></td>
+                            <td class="staging-td"><input type="number" id="asso_${idx}" class="staging-input-number" value="${record.asso}"></td>
+                            <td class="staging-td"><input type="number" id="igp_${idx}" class="staging-input-number" value="${record.igp}"></td>
+                            <td class="staging-td"><input type="number" id="coop_${idx}" class="staging-input-number" value="${record.coop}"></td>
+                            <td class="staging-td"><input type="number" id="tax10_${idx}" class="staging-input-number" value="${record.tax10}"></td>
+                            <td class="staging-td"><input type="number" id="tax3_${idx}" class="staging-input-number" value="${record.tax3}"></td>
+                            <td class="staging-td staging-td-net">₱<span id="net_${idx}">${record.net}</span></td>
+                        </tr>
+                    `;
+                    tableBody.innerHTML += rowHtml;
+                });        
+
+                document.getElementById('stagingModal').style.display = 'flex';
+                
+                window.generateFinalPrintout = () => {
+                    document.getElementById('stagingModal').style.display = 'none';
+
+                    let finalRecords = [];
+                    payrollRecords.forEach((record, idx) => {
+                        const isChecked = document.getElementById(`chk_${idx}`).checked;
+                        
+                        if (isChecked) { 
+                            record.sss = Number(document.getElementById(`sss_${idx}`).value).toFixed(2);
+                            record.philhealth = Number(document.getElementById(`phil_${idx}`).value).toFixed(2);
+                            record.pagibig = Number(document.getElementById(`hdmf_${idx}`).value).toFixed(2);
+                            record.hdmfLoan = Number(document.getElementById(`loan_${idx}`).value).toFixed(2);
+                            record.asso = Number(document.getElementById(`asso_${idx}`).value).toFixed(2);
+                            record.igp = Number(document.getElementById(`igp_${idx}`).value).toFixed(2);
+                            record.coop = Number(document.getElementById(`coop_${idx}`).value).toFixed(2);
+                            record.tax10 = Number(document.getElementById(`tax10_${idx}`).value).toFixed(2);
+                            record.tax3 = Number(document.getElementById(`tax3_${idx}`).value).toFixed(2);
+
+                            const newTotalDed = Number(record.sss) + Number(record.philhealth) + Number(record.pagibig) + 
+                                                Number(record.hdmfLoan) + Number(record.asso) + Number(record.igp) + 
+                                                Number(record.coop) + Number(record.tax10) + Number(record.tax3);
+                                                
+                            record.totalDed = newTotalDed.toFixed(2);
+                            record.net = (Number(record.gross) - newTotalDed).toFixed(2);
+
+                            finalRecords.push(record);
+                        }    
+                    });
+
+                    sumDays = 0; sumBasic = 0; sumTardiness = 0; sumOverpayment = 0; sumTotCol = 0;
+                    sumPremium = 0; sumGross = 0; sumSSS = 0; sumPagibig = 0; sumPhil = 0; 
+                    sumLoan = 0; sumCoop = 0; sumTax10 = 0; sumTax3 = 0; sumTotalDed = 0; grandTotalNet = 0;
+
+                    payrollRecords.length = 0;
+                    payrollRecords.push(...finalRecords);
+
+                    payrollRecords.forEach(record => {
+                        sumDays += Number(record.days);
+                        sumBasic += Number(record.basic);
+                        sumTardiness += Number(record.tardiness);
+                        sumOverpayment += Number(record.overpayment);
+                        sumTotCol += Number(record.totCol);
+                        sumPremium += Number(record.premium);
+                        sumGross += Number(record.gross);
+                        sumSSS += Number(record.sss);
+                        sumPagibig += Number(record.pagibig);
+                        sumPhil += Number(record.philhealth);
+                        sumLoan += Number(record.hdmfLoan);
+                        sumCoop += Number(record.coop);
+                        sumTax10 += Number(record.tax10);
+                        sumTax3 += Number(record.tax3);
+                        sumTotalDed += Number(record.totalDed);
+                        grandTotalNet += Number(record.net);
+                    });
+
+                    if (payrollRecords.length === 0) { alert("No attendance records found to generate payroll."); return; }
+
+                    let printWindow = window.open('', '_blank');
+                    let html = `
+                        <html>
+                        <head>
+                            <title>DOSU Daily Wage Payroll</title>
+                            <style>
+                                @page { size: long landscape; margin: 0.2in; }
+                                body { font-family: 'Arial', sans-serif; font-size: 7.5pt; color: #000; margin: 0; padding: 0; }
+                                .header-container { text-align: left; margin-bottom: 5px; }
+                                .header-title { font-size: 11pt; font-weight: bold; margin: 0; }
+                                .header-sub { font-size: 9pt; margin: 0; }
+                                .ack-text { font-size: 8pt; margin: 10px 0 5px 0; }
+                                
+                                table { width: 100%; border-collapse: collapse; margin-bottom: 0px; font-size: 7pt; }
+                                th, td { border: 1px solid #000; padding: 3px 1px; text-align: center; vertical-align: middle; word-wrap: break-word; }
+                                th { font-size: 6.5pt; font-weight: bold; }
+                                
+                                .col-no { width: 1%; }
+                                .col-name { width: 12%; }
+                                .col-pos { width: 8%; }
+                                .col-rate { width: 4%; }
+                                .col-days { width: 3%; }
+                                .col-amt { width: 4%; }
+                                .col-tard { width: 4%; }
+                                .col-over { width: 4%; }
+                                .col-totcol { width: 5%; }
+                                .col-prem { width: 4%; }
+                                .col-gross { width: 5%; }
+                                .col-ded { width: 5%; } 
+                                .col-tax { width: 1.5%; } 
+                                .col-net { width: 5%; }
+                                .col-cash { width: 5%; }
+
+                                .text-left { text-align: left; padding-left: 3px; }
+                                .text-right { text-align: right; padding-right: 3px; white-space: nowrap; }
+                                .bold { font-weight: bold; }
+                                
+                                .sig-table { border-top: none; margin-top: 0; }
+                                .sig-table td { text-align: left; vertical-align: top; padding: 0; height: 100%; }
+                                .sig-letter { width: 18px; height: 18px; border-right: 1px solid #000; border-bottom: 1px solid #000; text-align: center; font-weight: bold; font-size: 8pt; line-height: 18px; flex-shrink: 0; box-sizing: border-box; }
+                                .sig-content { padding: 4px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+                                .sig-text { font-size: 6.5pt; line-height: 1.1; }
+                                .sig-sign { text-align: center; margin-top: 15px; }
+                                .sig-name { font-weight: bold; font-size: 7.5pt; margin: 0; text-transform: uppercase; text-decoration: underline; }
+                                .sig-title { font-size: 6.5pt; margin: 0; }
+                                .bg-yellow { 
+                                    background-color: #fff200 !important; 
+                                    -webkit-print-color-adjust: exact; 
+                                    print-color-adjust: exact; 
+                                }
+                            </style>
+                        </head>
+                        <body>
+                            <div style="display: flex; align-items: center; justify-content: flex-start; margin-bottom: 10px; font-family: 'Arial', sans-serif;">
+                                
+                                <div style="display: inline-flex; flex-direction: column; align-items: stretch; width: 240px;">
+                                    <div style="border-top: 2px solid #0033a0; margin-bottom: 4px;"></div>
+                                    <div style="color: #0033a0; font-weight: bold; font-size: 11.5pt; line-height: 1.3; width: 100%;">
+                                        <div style="text-align: justify; text-align-last: justify;">D A V A O &nbsp;&nbsp; O R I E N T A L</div>
+                                        <div style="text-align: justify; text-align-last: justify;">S T A T E &nbsp;&nbsp; U N I V E R S I T Y</div>
+                                    </div>
+                                    <div style="color: #000; font-size: 7.5pt; margin: 4px 0; font-style: italic; text-align: center;">
+                                        "A university of excellence, innovation and inclusion"
+                                    </div>
+                                    <div style="border-bottom: 2px solid #0033a0; margin-top: 3px; margin-bottom: 4px;"></div>
+                                </div>
+
+                                <img src="/dorsu_logo.png" alt="DORSU Logo" style="width: 70px; height: 70px; margin-left: 80px; object-fit: contain;">
+                            </div>
+
+                            <div style="color: #0033a0; font-weight: bold; font-size: 10pt; text-align: left; margin-bottom: 5px; font-family: 'Arial', sans-serif;">
+                                DAILY WAGE PAYROLL CY ${new Date().getFullYear()} (JOB ORDER)
+                            </div>
+
+                            <p style="text-align: left; font-size: 8pt; margin: 0 0 5px 0; font-family: 'Arial', sans-serif;">
+                                We acknowledge receipt of the sum opposite our names as full compensation for services rendered for the period <strong>${startDate}</strong> to <strong>${endDate}</strong>.
+                            </p>    
+
+                            <table>
+                                <colgroup>
+                                    <col style="width: 1%;">
+                                    <col style="width: 12%;">
+                                    <col style="width: 8%;">
+                                    <col style="width: 4%;">
+                                    <col style="width: 3%;">
+                                    <col style="width: 4%;">
+                                    <col style="width: 4%;">
+                                    <col style="width: 4%;">
+                                    <col style="width: 5%;">
+                                    <col style="width: 4%;">
+                                    <col style="width: 5%;">
+                                    <col style="width: 4%;">
+                                    <col style="width: 4%;">
+                                    <col style="width: 4%;">
+                                    <col style="width: 4%;">
+                                    <col style="width: 3%;">
+                                    <col style="width: 3%;">
+                                    <col style="width: 3%;">
+                                    <col style="width: 3%;">
+                                    <col style="width: 3%;">
+                                    <col style="width: 5%;">
+                                    <col style="width: 5%;">
+                                    <col style="width: 5%;">
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th rowspan="3" class="col-no">No.</th>
+                                        <th rowspan="3" class="col-name">NAME</th>
+                                        <th rowspan="3" class="col-pos">POSITION</th>
+                                        <th rowspan="3" class="col-rate">RATE/MO/<br>DAY</th>
+                                        <th rowspan="3" class="col-days">NO. OF<br>DAYS</th>
+                                        <th rowspan="3" class="col-amt">Amount<br>Regular Days</th>
+                                        <th rowspan="3" class="col-tard">TARDINESS/<br>UNDERTIME</th>
+                                        <th rowspan="3" class="col-over">Over Payment<br>Late/Absent</th>
+                                        <th rowspan="3" class="col-totcol">TOTAL AMOUNT TO<br>BE COLLECTED</th>
+                                        <th rowspan="3" class="col-prem">Premium<br>(20%)</th>
+                                        <th rowspan="3" class="col-gross">Gross Amount<br>Due</th>
+                                        <th colspan="9">DEDUCTIONS</th>
+                                        <th rowspan="3" class="col-ded">Total<br>Deductions</th>
+                                        <th rowspan="3" class="col-net">Net (Basic Less<br>deductions)</th>
+                                        <th rowspan="3" class="col-cash">Amount Paid<br>in Cash</th>
+                                    </tr>
+                                    <tr>
+                                        <th rowspan="2" class="col-ded">SSS</th>
+                                        <th rowspan="2" class="col-ded">HDMF<br>PREM.</th>
+                                        <th rowspan="2" class="col-ded">Phil Health</th>
+                                        <th rowspan="2" class="col-ded">HDMF<br>Loan</th>
+                                        <th rowspan="2" class="col-ded">ASSO (Loan<br>& Pledges)</th>
+                                        <th rowspan="2" class="col-ded">IGP</th>
+                                        <th rowspan="2" class="col-ded">COOP.</th>
+                                        <th colspan="2">TAX</th>
+                                    </tr>
+                                    <tr>
+                                        <th class="col-tax">10%</th>
+                                        <th class="col-tax">3%</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+
+                    payrollRecords.forEach(row => {
+                        html += `
+                            <tr>
+                                <td>${row.no}</td>
+                                <td class="text-left bold">${row.name}</td>
+                                <td>${row.position}</td>
+                                <td class="text-right">${row.rate}</td>
+                                <td>${row.days}</td>
+                                <td class="text-right">${row.basic}</td>
+                                <td class="text-right">${row.tardiness}</td>
+                                <td class="text-right">${row.overpayment}</td>
+                                <td class="text-right">${row.totCol}</td>
+                                <td class="text-right">${row.premium}</td>
+                                <td class="text-right bold">${row.gross}</td>
+                                <td class="text-right">${row.sss}</td>
+                                <td class="text-right">${row.pagibig}</td>
+                                <td class="text-right">${row.philhealth}</td>
+                                <td class="text-right">${row.hdmfLoan}</td>
+                                <td class="text-right">${row.asso}</td>
+                                <td class="text-right">${row.igp}</td>
+                                <td class="text-right">${row.coop}</td>
+                                <td class="text-right">${row.tax10}</td>
+                                <td class="text-right">${row.tax3}</td>
+                                <td class="text-right">${row.totalDed}</td>
+                                <td class="text-right bold">${row.net}</td>
+                                <td></td>
+                            </tr>
+                        `;
+                    });
+
+                    html += `
+                                    <tr class="bold" style="font-size: 8.5pt;">
+                                        <td></td>
+                                        <td></td>
+                                        <td class="text-right bg-yellow">TOTAL</td>
+                                        <td class="bg-yellow"></td>
+                                        <td class="bg-yellow">${sumDays.toFixed(2)}</td>
+                                        <td class="text-right bg-yellow">${sumBasic.toFixed(2)}</td>
+                                        <td class="text-right bg-yellow">${sumTardiness.toFixed(2)}</td>
+                                        <td class="text-right bg-yellow">${sumOverpayment.toFixed(2)}</td>
+                                        <td class="text-right bg-yellow">${sumTotCol.toFixed(2)}</td>
+                                        <td class="text-right bg-yellow">${sumPremium.toFixed(2)}</td>
+                                        <td class="text-right bg-yellow">${sumGross.toFixed(2)}</td>
+                                        <td class="text-right bg-yellow">${sumSSS.toFixed(2)}</td>
+                                        <td class="text-right bg-yellow">${sumPagibig.toFixed(2)}</td>
+                                        <td class="text-right bg-yellow">${sumPhil.toFixed(2)}</td>
+                                        <td class="text-right bg-yellow">${sumLoan.toFixed(2)}</td>
+                                        <td class="text-right bg-yellow">0.00</td>
+                                        <td class="text-right bg-yellow">0.00</td>
+                                        <td class="text-right bg-yellow">${sumCoop.toFixed(2)}</td>
+                                        <td class="text-right bg-yellow">${sumTax10.toFixed(2)}</td>
+                                        <td class="text-right bg-yellow">${sumTax3.toFixed(2)}</td>
+                                        <td class="text-right bg-yellow">${sumTotalDed.toFixed(2)}</td>
+                                        <td class="text-right bg-yellow">${grandTotalNet.toFixed(2)}</td>
+                                        <td class="bg-yellow"></td>
+                                    </tr>                
+                                </tbody>
+                            </table>
+
+                            <table class="sig-table">
+                                <colgroup>
+                                    <col style="width: 25%;">
+                                    <col style="width: 25%;">
+                                    <col style="width: 40%;">
+                                    <col style="width: 10%;">
+                                </colgroup>
+                                <tr>
+                                    <td colspan="2" style="padding: 0;">
+                                        <div style="display: flex; flex-direction: column; justify-content: space-between; height: 100%; min-height: 70px;">
+                                            <div style="display: flex; flex: 1;">
+                                                <div class="sig-letter">A</div>
+                                                <div class="sig-content">
+                                                    <div class="sig-text">CERTIFIED: Services duly rendered as stated.</div>
+                                                    <div class="sig-sign">
+                                                        <p class="sig-name">RICHARD C. MARAVILLAS</p>
+                                                        <p class="sig-title">Signature over Printed Name of Authorized Official</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div style="display: flex; justify-content: flex-end; padding: 0 5px 5px 0;">
+                                                <div style="width: 120px;">
+                                                    <div style="border-bottom: 1px solid #000; height: 12px; width: 100%;"></div>
+                                                    <div style="font-size: 6.5pt; text-align: center; padding-top: 2px;">Date</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td colspan="2" style="padding: 0;">
+                                        <div style="display: flex; flex-direction: column; justify-content: space-between; height: 100%; min-height: 70px;">
+                                            <div style="display: flex; flex: 1;">
+                                                <div class="sig-letter">C</div>
+                                                <div class="sig-content">
+                                                    <div class="sig-text">APPROVED FOR PAYMENT:</div>
+                                                    <div class="sig-sign">
+                                                        <p class="sig-name">ROY G. PONCE, Ed.D.</p>
+                                                        <p class="sig-title">SUC - President III</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div style="display: flex; justify-content: flex-end; padding: 0 5px 5px 0;">
+                                                <div style="width: 120px;">
+                                                    <div style="border-bottom: 1px solid #000; height: 12px; width: 100%;"></div>
+                                                    <div style="font-size: 6.5pt; text-align: center; padding-top: 2px;">Date</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="padding: 0;">
+                                        <div style="display: flex; flex-direction: column; justify-content: space-between; height: 100%; min-height: 70px;">
+                                            <div style="display: flex; flex: 1;">
+                                                <div class="sig-letter">B</div>
+                                                <div class="sig-content">
+                                                    <div class="sig-text">CERTIFIED: Supporting documents complete and proper, and cash available in the amount of P_______________</div>
+                                                    <div class="sig-sign">
+                                                        <p class="sig-name">ANNA MAE F. TEOXON, CPA</p>
+                                                        <p class="sig-title">Accountant III</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div style="display: flex; justify-content: flex-end; padding: 0 5px 5px 0;">
+                                                <div style="width: 120px;">
+                                                    <div style="border-bottom: 1px solid #000; height: 12px; width: 100%;"></div>
+                                                    <div style="font-size: 6.5pt; text-align: center; padding-top: 2px;">Date</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 0;">
+                                        <div style="display: flex; flex-direction: column; justify-content: space-between; height: 100%; min-height: 70px;">
+                                            <div style="display: flex; flex: 1;">
+                                                <div class="sig-letter">D</div>
+                                                <div class="sig-content">
+                                                    <div class="sig-text">CERTIFIED: Each employee whose name appears on the payroll has been paid the amount as indicated opposite his/her name.</div>
+                                                    <div class="sig-sign">
+                                                        <p class="sig-name">MA. ANITA O. NUÑEZ</p>
+                                                        <p class="sig-title">Administrative Officer V / Cashier III</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div style="display: flex; justify-content: flex-end; padding: 0 5px 5px 0;">
+                                                <div style="width: 120px;">
+                                                    <div style="border-bottom: 1px solid #000; height: 12px; width: 100%;"></div>
+                                                    <div style="font-size: 6.5pt; text-align: center; padding-top: 2px;">Date</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 0; vertical-align: top;">
+                                        <div style="display: flex; height: 100%;">
+                                            <div class="sig-letter">E</div>
+                                            <div style="font-size: 6.5pt; width: 100%; display: flex; flex-direction: column; justify-content: space-around; padding: 5px;">
+                                                <div style="display: flex; align-items: flex-end; margin-bottom: 4px;">Date <span style="border-bottom: 1px solid #000; flex: 1; margin-left: 2px; height: 8px;"></span></div>
+                                                <div style="display: flex; align-items: flex-end; margin-bottom: 4px;">ORS/BURS No. <span style="border-bottom: 1px solid #000; flex: 1; margin-left: 2px; height: 8px;"></span></div>
+                                                <div style="display: flex; align-items: flex-end; margin-bottom: 4px;">Date: <span style="border-bottom: 1px solid #000; flex: 1; margin-left: 2px; height: 8px;"></span></div>
+                                                <div style="display: flex; align-items: flex-end; margin-bottom: 4px;">JEV No. <span style="border-bottom: 1px solid #000; flex: 1; margin-left: 2px; height: 8px;"></span></div>
+                                                <div style="display: flex; align-items: flex-end; margin-bottom: 4px;">Date: <span style="border-bottom: 1px solid #000; flex: 1; margin-left: 2px; height: 8px;"></span></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="4" style="padding: 0;">
+                                        <div style="display: flex; flex-direction: column; justify-content: space-between; height: 100%; min-height: 70px;">
+                                            <div style="display: flex; flex: 1;">
+                                                <div class="sig-letter">F</div>
+                                                <div class="sig-content" style="position: relative;">
+                                                    <div class="sig-text" style="position: absolute; top: 0; left: 5px;">Checked by:</div>
+                                                    <div class="sig-sign" style="margin-top: 20px; text-align: center;">
+                                                        <p class="sig-name">ANGELITO S. DAVID, MPA</p>
+                                                        <p class="sig-title">HRDS Director</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div style="display: flex; justify-content: flex-end; padding: 0 15px 5px 0;">
+                                                <div style="width: 150px;">
+                                                    <div style="border-bottom: 1px solid #000; height: 12px; width: 100%;"></div>
+                                                    <div style="font-size: 6.5pt; text-align: center; padding-top: 2px;">Date</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>    
+                        </${'body'}>
+                        </${'html'}>
+                    `;
+
+                    printWindow.document.write(html);
+                    printWindow.document.close();
+                    setTimeout(() => { printWindow.print(); }, 500);
+
+                }; 
+                
+            } catch (err) {
+                console.error(err);
+                alert("Error generating payroll document.");
+            }
+        }
+
+        // --- EDIT EMPLOYEE MODAL LOGIC ---
+        function openEditModal(emp) {
+            document.getElementById('editEmpId').value = emp.id;
+            document.getElementById('editEmpName').innerHTML = `<strong>${emp.name.replace(/\b\w/g, c => c.toUpperCase())}</strong>`;
+
+            document.getElementById('editRate').value = emp.daily_rate || 477.00;
+
+            const checkOpt = (val) => (val === undefined || val === null) ? true : (val === 1);
+
+            document.getElementById('editOptSSS').checked = checkOpt(emp.opt_sss);
+            document.getElementById('editOptPhilHealth').checked = checkOpt(emp.opt_philhealth);
+            document.getElementById('editOptHdmfPrem').checked = checkOpt(emp.opt_hdmf_prem);
+            document.getElementById('editOptHdmfLoan').checked = checkOpt(emp.opt_hdmf_loan);
+
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        async function submitEdit(event) {
+            event.preventDefault();
+            const data = {
+                id: document.getElementById('editEmpId').value,
+                dailyRate: document.getElementById('editRate').value,
+                optSSS: document.getElementById('editOptSSS').checked,
+                optPhilHealth: document.getElementById('editOptPhilHealth').checked,
+                optHdmfPrem: document.getElementById('editOptHdmfPrem').checked,
+                optHdmfLoan: document.getElementById('editOptHdmfLoan').checked
+            };
+
+            try {
+                const response = await fetch('/api/admin/edit-employee', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    closeEditModal();
+                    loadEmployeeTable(); 
+                    alert("Employee Settings Saved Successfully!");
+                } else {
+                    alert(result.message);
+                }
+            } catch (error) {
+                alert("Error saving employee data.");
+            }
+        }
+    </script>
+    <!-- JAVASCRIPT END -->
+
+    <div id="editModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>⚙️ Edit Payroll Settings</span>
+                <button type="button" class="close-btn" onclick="closeEditModal()" title="Close Modal">×</button>
+            </div>
+            <form id="editForm" onsubmit="submitEdit(event)">
+                <input type="hidden" id="editEmpId">
+                <p id="editEmpName" class="edit-emp-name"></p>
+                <div class="form-group flex-col">
+                    <label>Daily Wage Rate (₱):</label>
+                    <input type="number" id="editRate" step="0.01" title="Daily Wage Rate" required>
+                </div>
+                <div class="form-group flex-col mt-15">
+                    <label>Optional Deductions (Check to apply):</label>
+                    <div class="checkbox-group-vertical">
+                        <label><input type="checkbox" id="editOptSSS" title="Toggle SSS Deduction"> SSS (₱760, 2nd Half)</label>
+                        <label><input type="checkbox" id="editOptPhilHealth" title="Toggle PhilHealth Deduction"> PhilHealth (₱500, 1st Half)</label>
+                        <label><input type="checkbox" id="editOptHdmfPrem" title="Toggle HDMF Premium"> HDMF Prem (₱200, 1st Half)</label>
+                        <label><input type="checkbox" id="editOptHdmfLoan" title="Toggle HDMF Loan"> HDMF Loan (₱200, 1st Half)</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit btn-save-edit" title="Save Employee Changes">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="stagingModal" class="staging-modal-overlay">
+        <div class="staging-modal-content">
+            <h2 class="staging-title">🛠️ Pre-Payroll Staging Area</h2>
+            <p class="staging-subtitle">Review and override deductions. Uncheck the box to exclude an employee from the final printout.</p>
+            
+            <div class="staging-table-container">
+                <table class="staging-table">
+                    <thead class="staging-thead">
+                        <tr>
+                            <th class="staging-th">Include?</th>
+                            <th class="staging-th staging-th-left">Employee Name</th>
+                            <th class="staging-th">Gross Due</th>
+                            <th class="staging-th staging-th-dark">SSS</th>
+                            <th class="staging-th staging-th-dark">PhilHealth</th>
+                            <th class="staging-th staging-th-dark">Pag-IBIG</th>
+                            <th class="staging-th staging-th-dark">HDMF Loan</th>
+                            <th class="staging-th staging-th-dark">ASSO</th>
+                            <th class="staging-th staging-th-dark">IGP</th>
+                            <th class="staging-th staging-th-dark">COOP</th>
+                            <th class="staging-th staging-th-dark">Tax 10%</th>
+                            <th class="staging-th staging-th-dark">Tax 3%</th>
+                            <th class="staging-th">Est. Net Pay</th>
+                        </tr>
+                    </thead>    
+                    <tbody id="stagingTableBody">
+                        </tbody>
+                </table>
+            </div>
+
+            <div class="staging-footer">
+                <button onclick="document.getElementById('stagingModal').style.display='none'" class="staging-btn-cancel">Cancel</button>
+                <button onclick="generateFinalPrintout()" class="staging-btn-confirm">Confirm & Print Payroll</button>
+            </div>
+        </div>
+    </div>    
+</body>
+
+</html>

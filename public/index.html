@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Assistant Chatbot</title>
+    
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <style>
+        /* A little placeholder styling for the chat history just in case it's missing from your style.css */
+        .message { margin: 10px 0; padding: 10px; border-radius: 5px; max-width: 80%; }
+        .user-message { background-color: #007bff; color: white; margin-left: auto; text-align: right; }
+        .bot-message { background-color: #f1f1f1; color: #333; margin-right: auto; text-align: left; }
+    </style>
+</head>
+<body>
+
+<div id="chat-container">
+    <h2 class="app-title">HR Productivity Assistant</h2>
+    
+    <!-- 🛠️ FIX 1: All navigation links are now relative paths (no leading slashes) -->
+    <div class="nav-link-container">
+        <a href="leave-form.html">📄 Open CS Form 6 (Leave Application)</a>
+        <a href="time-clock.html">⏱️ Time Clock Kiosk</a>
+        <a href="admin-dashboard.html">⚙️ HRMO Dashboard</a>
+    </div>
+
+    <div id="chat-history" style="height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; border-radius: 5px; background: #fafafa;"></div>
+    
+    <div id="input-container">
+        <input type="file" id="file-input" accept=".pdf,.txt" class="hidden-input" style="display: none;" onchange="uploadFile()" title="Upload a document">
+        <button onclick="document.getElementById('file-input').click()" class="btn-attach">📎 Attach PDF</button>
+        
+        <input type="text" id="user-input" placeholder="Type your question..." onkeypress="handleKeyPress(event)" style="width: 60%; padding: 8px;">
+        <button onclick="sendMessage()">Send</button>
+        
+        <button onclick="clearChat()" class="btn-clear">Clear</button>
+    </div>
+</div>
+
+<script>
+    // 🛠️ FIX 2: Restored the actual Chatbot Logic! 
+
+    // Function to handle clicking the Send button
+    function sendMessage() {
+        const input = document.getElementById('user-input');
+        const message = input.value.trim();
+        
+        if (message) {
+            appendMessage('user', message); // Show user's message
+            input.value = ''; // Clear the input box
+            
+            // Placeholder response to simulate the AI thinking
+            setTimeout(() => {
+                appendMessage('bot', 'I am your HR Assistant! (Connect your backend AI logic here)');
+            }, 600);
+        }
+    }
+
+    // Function to allow sending messages by pressing the "Enter" key
+    function handleKeyPress(event) {
+        if (event.key === 'Enter') {
+            sendMessage();
+        }
+    }
+
+    // Function to visually add messages to the chat history window
+    function appendMessage(sender, text) {
+        const history = document.getElementById('chat-history');
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${sender}-message`;
+        msgDiv.innerText = text;
+        history.appendChild(msgDiv);
+        history.scrollTop = history.scrollHeight; // Auto-scroll to bottom
+    }
+
+    // Function to clear the screen
+    function clearChat() {
+        document.getElementById('chat-history').innerHTML = '';
+    }
+
+    // Function to handle file uploads
+    function uploadFile() {
+        const fileInput = document.getElementById('file-input');
+        if (fileInput.files.length > 0) {
+            appendMessage('user', `📎 Uploaded file: ${fileInput.files[0].name}`);
+            fileInput.value = ''; // Reset input so you can upload the same file again later if needed
+        }
+    }
+</script>
+
+</body>
+</html>

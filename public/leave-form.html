@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS Form No. 6 - Leave Application</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="form-page-body">
+
+<div class="form-container">
+    <h2 class="app-title">Application for Leave</h2>
+    <h4 class="form-subtitle">CSC Form No. 6 (Revised 2020)</h4>
+    
+    <form id="leaveForm" onsubmit="submitForm(event)">
+        
+        <div class="form-group">
+            <label>Name (Last, First, Middle):</label>
+            <input type="text" id="empName" placeholder="e.g., Dela Cruz, Juan M." title="Employee Name" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Position:</label>
+            <input type="text" id="position" placeholder="e.g., Administrative Officer" title="Job Position" required>
+        </div>
+
+        <div class="form-group">
+            <label>Type of Leave:</label>
+            <select id="leaveType" title="Select type of leave" required>
+                <option value="">-- Select Leave Type --</option>
+                <option value="vacation">Vacation Leave</option>
+                <option value="sick">Sick Leave</option>
+                <option value="mandatory">Mandatory / Forced Leave</option>
+                <option value="maternity">Maternity Leave</option>
+                <option value="paternity">Paternity Leave</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Number of Working Days Applied For:</label>
+            <input type="number" id="days" title="Number of working days" min="0.5" step="0.5" required>
+        </div>
+
+        <div class="form-group">
+            <label>Inclusive Dates:</label>
+            <input type="text" id="dates" placeholder="e.g., March 20-22, 2026" title="Inclusive Dates" required>
+        </div>
+
+        <button type="submit" class="btn-submit">Submit to HRMO</button>
+        <button type="button" onclick="window.location.href='/'" class="btn-back">Back to HR Assistant</button>
+    </form>
+
+    <div id="success-message" class="success-msg">
+        Your CS Form 6 has been submitted successfully!
+    </div>
+</div>
+
+<script>
+    async function submitForm(event) {
+        event.preventDefault(); // Prevents the page from reloading
+        
+        // 1. Gather all the data the user typed into the form
+        const formData = {
+            empName: document.getElementById('empName').value,
+            position: document.getElementById('position').value,
+            leaveType: document.getElementById('leaveType').value,
+            days: document.getElementById('days').value,
+            dates: document.getElementById('dates').value
+        };
+
+        // 2. Change the button text so the user knows it is loading
+        const submitBtn = document.querySelector('.btn-submit');
+        submitBtn.innerText = "Saving to Database...";
+        submitBtn.disabled = true;
+
+        try {
+            // 3. Send the data to our new Node.js endpoint!
+            const response = await fetch('/api/submit-leave', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData) // Turn our data into a secure JSON string
+            });
+            
+            const result = await response.json();
+
+            // 4. If the server says success, show the green message!
+            if (result.success) {
+                document.getElementById('leaveForm').style.display = 'none';
+                document.getElementById('success-message').style.display = 'block';
+            } else {
+                alert("Error saving form: " + result.message);
+                submitBtn.innerText = "Submit to HRMO";
+                submitBtn.disabled = false;
+            }
+        } catch (error) {
+            alert("Could not connect to the server. Please ensure the backend is running.");
+            submitBtn.innerText = "Submit to HRMO";
+            submitBtn.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>

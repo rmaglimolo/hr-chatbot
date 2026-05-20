@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biometric Time Clock</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- 🔥 FIX 1: Added the forward slash so the browser never loses the AI file -->
+    <script src="/face-api.min.js"></script>
+    <style>
+        /* Special layout just for the Biometric Scanner */
+        .kiosk-card-wide { max-width: 900px; }
+        .bio-kiosk-layout { display: flex; max-width: 900px; margin: 0 auto; gap: 30px; align-items: center; }
+        .bio-left { flex: 1; text-align: center; }
+        .bio-right { flex: 1; display: flex; justify-content: center; }
+        .scanner-box { position: relative; width: 100%; max-width: 500px; background: #000; border-radius: 12px; border: 4px solid #ced4da; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.2); display: flex; }
+        .scanner-video { width: 100%; height: auto; transform: scaleX(-1); display: block; }
+        .scanner-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; transform: scaleX(-1); }
+        #kioskStatus { font-size: 1.5rem; font-weight: bold; margin-top: 20px; min-height: 40px; color: #007bff; }
+    </style>
+</head>
+<body class="kiosk-body">
+
+    <div class="kiosk-card kiosk-card-wide">
+        <div class="bio-kiosk-layout">
+            
+            <div class="bio-left">
+                <div class="kiosk-clock" id="liveClock">00:00:00</div>
+                <div class="kiosk-date" id="liveDate">Loading Date...</div>
+                <div id="kioskStatus">Initializing Scanner...</div>
+            </div>
+
+            <div class="bio-right">
+                <div class="scanner-box">
+                    <video id="kioskVideo" class="scanner-video" autoplay muted></video>
+                    <canvas id="kioskCanvas" class="scanner-overlay"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="kiosk-footer">
+            <a href="/" class="kiosk-back-link">Return to Main System</a>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('kioskVideo');
+        const statusText = document.getElementById('kioskStatus');
+        let faceMatcher = null;
+        let isProcessing = false; // Prevents logging someone 100 times a second!
+
+        // 1. Clock Logic
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('liveClock').innerText = now.toLocaleTimeString('en-US');
+            document.getElementById('liveDate').innerText = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        }
+        setInterval(updateClock, 1000); updateClock();
+
+        // 2. Speak Aloud Function
+        function speak(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1.0; 
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // 3. Setup Biometrics (Diagnostic Version)
+        async function initBiometrics() {
+            // Checkpoint 1: Load AI Models
+            try {
+                statusText.innerText = "Loading AI Brain...";
+                await faceapi.nets.tinyFaceDetector.loadFromUri('/models');
+                await faceapi.nets.faceLandmark68Net.loadFromUri('/models');
+                await faceapi.nets.faceRecognitionNet.loadFromUri('/models');
+            } catch (error) {
+                console.error("Model Error:", error);
+                statusText.innerText = "❌ Error: Cannot find /models folder.";
+                statusText.style.color = "#dc3545";
+                return; // Stop the script here
+            }
+
+            // Checkpoint 2: Fetch Database
+            let data;
+            try {
+                statusText.innerText = "Syncing Employee Data...";
+                const response = await fetch('/api/admin/employees');
+                data = await response.json();
+            } catch (error) {
+                console.error("Database Error:", error);
+                statusText.innerText = "❌ Error: Cannot connect to database.";
+                statusText.style.color = "#dc3545";
+                return;
+            }
+
+            // Checkpoint 3: Process Face Math
+            try {
+                statusText.innerText = "Processing Face Data...";
+                if (!data.success || !data.employees || data.employees.length === 0) {
+                    statusText.innerText = "⚠️ No employees found in system.";
+                    statusText.style.color = "#dc3545";
+                    return;
+                }
+
+                const validBiometrics = data.employees.filter(emp => emp.face_descriptor && emp.face_descriptor !== null && String(emp.face_descriptor).trim() !== "");
+
+                if (validBiometrics.length === 0) {
+                    statusText.innerText = "⚠️ No face biometrics registered yet.";
+                    statusText.style.color = "#dc3545";
+                    return;
+                }
+
+                const labeledDescriptors = validBiometrics.map(emp => {
+                    const descriptorArray = new Float32Array(JSON.parse(emp.face_descriptor));
+                    return new faceapi.LabeledFaceDescriptors(emp.name, [descriptorArray]);
+                });
+                
+                faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.5); 
+            } catch (error) {
+                console.error("Math Error:", error);
+                statusText.innerText = "❌ Error: Database contains corrupt face data.";
+                statusText.style.color = "#dc3545";
+                return;
+            }
+
+            // Checkpoint 4: Turn on Camera
+            try {
+                statusText.innerText = "Starting Camera...";
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = stream;
+                
+                statusText.innerText = "Ready! Step up to the camera.";
+                statusText.style.color = "#28a745"; // Green
+                
+                startScanning();
+            } catch (error) {
+                console.error("Camera Error:", error);
+                statusText.innerText = `❌ Error: Camera blocked (${error.name || 'Unknown'}). Check browser permissions!`;
+                statusText.style.color = "#dc3545";
+                return;
+            }
+        }
+
+        // 4. Continuous Scanning Loop (Upgraded with Screen Math!)
+        function startScanning() {
+            const canvas = document.getElementById('kioskCanvas');
+            
+            // Wait for the video to fully load and display on screen
+            video.addEventListener('playing', () => {
+                
+                // Grab the EXACT screen size of the video player
+                const displaySize = { width: video.offsetWidth, height: video.offsetHeight };
+                faceapi.matchDimensions(canvas, displaySize);
+
+                setInterval(async () => {
+                    const detections = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptors();
+                    const resizedDetections = faceapi.resizeResults(detections, displaySize);
+                    
+                    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+                    
+                    // Custom Expanded Portrait Box
+                    resizedDetections.forEach(result => {
+                        const rawBox = result.detection.box;
+                        
+                        // Expand the box by 20% on the sides, and 35% on top/bottom
+                        const padX = rawBox.width * 0.20;
+                        const padY = rawBox.height * 0.35;
+
+                        // Shift the box slightly higher to cover the forehead and hair
+                        const customBox = {
+                            x: rawBox.x - (padX / 2),
+                            y: rawBox.y - (padY * 0.65), 
+                            width: rawBox.width + padX,
+                            height: rawBox.height + padY
+                        };
+
+                        const drawBox = new faceapi.draw.DrawBox(customBox, { 
+                            label: '',          
+                            boxColor: '#00d2ff', // A slightly brighter, sci-fi cyan/blue!
+                            lineWidth: 3         
+                        });
+                        drawBox.draw(canvas);
+                    });
+
+                    if (detections.length > 0 && !isProcessing && faceMatcher) {
+                        const match = faceMatcher.findBestMatch(detections[0].descriptor);
+                        if (match.label !== 'unknown') {
+                            processLog(match.label);
+                        }
+                    }
+                }, 200);
+            });
+        }
+
+        // 5. Handle the Auto-Punch
+        async function processLog(employeeName) {
+            isProcessing = true; // Lock the scanner so it doesn't fire twice
+            const formattedName = employeeName.replace(/\b\w/g, char => char.toUpperCase());
+            
+            statusText.innerText = `Identifying: ${formattedName}...`;
+            statusText.style.color = "#ffc107";
+
+            try {
+                const response = await fetch('/api/kiosk/auto-log', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ empName: employeeName })
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    statusText.innerText = `✅ ${formattedName} - ${result.message}`;
+                    statusText.style.color = "#28a745";
+                    speak(`Thank you, ${formattedName}. You have timed ${result.action}.`);
+                } else {
+                    statusText.innerText = `⚠️ ${formattedName} - ${result.message}`;
+                    statusText.style.color = "#dc3545";
+                    speak(`${formattedName}, your shift is already complete for today.`);
+                }
+            } catch (err) {
+                statusText.innerText = "Network Error.";
+            }
+
+            // Unlock scanner after 5 seconds so the next person can go
+            setTimeout(() => {
+                statusText.innerText = "Ready! Step up to the camera.";
+                statusText.style.color = "#28a745";
+                isProcessing = false;
+            }, 5000);
+        }
+
+        // Fire everything up!
+        initBiometrics();
+    </script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+/* General Page Styling */
+body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f4f7f6; }
+
+/* Chat Container */
+#chat-container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+.app-title { text-align: center; color: #333; } /* Replaces inline style for the h2 */
+
+/* Chat History Area */
+#chat-history { height: 400px; overflow-y: auto; margin-bottom: 20px; border: 1px solid #ddd; padding: 10px; border-radius: 4px; }
+.message { margin-bottom: 15px; padding: 10px; border-radius: 4px; line-height: 1.5; }
+.user-message { background-color: #e3f2fd; text-align: right; }
+.ai-message { background-color: #f5f5f5; text-align: left; }
+.ai-message p { margin-top: 0; margin-bottom: 10px; }
+.ai-message p:last-child { margin-bottom: 0; }
+
+/* Input Area and Buttons */
+#input-container { display: flex; gap: 8px; flex-wrap: wrap; }
+input[type="text"] { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 16px; min-width: 200px; }
+button { padding: 10px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+button:hover { background-color: #0056b3; }
+
+/* Custom Button Classes (Replacing your inline styles) */
+.btn-attach { background-color: #6c757d; }
+.btn-clear { background-color: #dc3545; }
+.hidden-input { display: none; }
+
+/* --- NEW: Loading Animation Styles --- */
+@keyframes pulse {
+    0% { opacity: 0.4; }
+    50% { opacity: 1; }
+    100% { opacity: 0.4; }
+}
+
+.loading-message {
+    background-color: #f5f5f5;
+    text-align: left;
+    font-style: italic;
+    color: #666;
+    animation: pulse 1.5s infinite; /* Applies the fading effect infinitely */
+}
+
+/* --- NEW: Form Styles for CS Form 6 --- */
+.form-container { max-width: 600px; margin: 40px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; }
+.form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 16px; }
+.btn-submit { width: 100%; margin-bottom: 10px; background-color: #28a745; font-weight: bold; }
+.btn-submit:hover { background-color: #218838; }
+.btn-back { width: 100%; background-color: #6c757d; }
+
+/* --- NEW: Form Page Specific Styles --- */
+.form-page-body { background-color: #e9ecef; }
+.form-subtitle { text-align: center; margin-top: -10px; color: #666; }
+.success-msg { display: none; color: #28a745; margin-top: 15px; text-align: center; font-weight: bold; }
+
+/* --- NEW: Navigation Link Styles --- */
+.nav-link-container { text-align: center; margin-bottom: 15px; }
+.nav-link { color: #007bff; text-decoration: none; font-weight: bold; }
+.nav-link:hover { text-decoration: underline; }
+
+/* --- NEW: Admin Dashboard Styles --- */
+.admin-body { padding: 20px; }
+.admin-grid { display: grid; grid-template-columns: 1fr; gap: 20px; max-width: 800px; margin: 0 auto; }
+.admin-card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-top: 5px solid #343a40; }
+.admin-card-red { border-top-color: #dc3545; }
+.admin-header { text-align: center; margin-bottom: 30px; color: #343a40; }
+.admin-title { margin-bottom: 5px; }
+.admin-subtitle { color: #666; margin-top: 0; }
+.card-title { margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+.dtr-note { font-size: 0.9em; color: #666; margin-top: -5px; margin-bottom: 15px; }
+
+/* Flexbox utilities for side-by-side inputs */
+.flex-row { display: flex; gap: 15px; }
+.flex-col { flex: 1; }
+
+/* Admin Button & Message Styles */
+.btn-small { width: auto; padding: 5px 15px; }
+.btn-red { background-color: #dc3545; }
+.btn-red:hover { background-color: #c82333; }
+.response-msg { margin-top: 15px; font-weight: bold; text-align: center; display: none; }
+.success-text { color: #28a745; }
+.error-text { color: #dc3545; }
+
+/* Admin Nav Links */
+.nav-link-spaced { margin-right: 15px; }
+.nav-link-admin { color: #dc3545; }
+.nav-link-admin:hover { text-decoration: underline; }
+
+/* --- NEW: Kiosk Specific Styles --- */
+.kiosk-body { background-color: #e9ecef; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+.kiosk-card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2); text-align: center; width: 100%; max-width: 500px; }
+.kiosk-clock { font-size: 3.5rem; font-weight: bold; color: #343a40; margin-bottom: 5px; font-variant-numeric: tabular-nums; }
+.kiosk-date { font-size: 1.2rem; color: #6c757d; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 1px; }
+.kiosk-select { width: 100%; padding: 15px; font-size: 1.2rem; border-radius: 8px; border: 2px solid #ced4da; margin-bottom: 25px; text-transform: capitalize; cursor: pointer; }
+.kiosk-buttons { display: flex; gap: 15px; }
+.btn-time-in { flex: 1; padding: 15px; font-size: 1.2rem; background-color: #28a745; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+.btn-time-out { flex: 1; padding: 15px; font-size: 1.2rem; background-color: #dc3545; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+.btn-time-in:hover { background-color: #218838; }
+.btn-time-out:hover { background-color: #c82333; }
+.kiosk-msg { margin-top: 25px; font-size: 1.1rem; font-weight: bold; min-height: 24px; }
+
+/* Kiosk Footer Link */
+.kiosk-footer { margin-top: 40px; }
+.kiosk-back-link { color: #adb5bd; text-decoration: none; font-size: 0.9em; }
+.kiosk-back-link:hover { color: #6c757d; text-decoration: underline; }
+
+/* --- NEW: Webcam Viewfinder Styles --- */
+.webcam-container { position: relative; width: 100%; max-width: 320px; margin: 15px auto; border-radius: 8px; overflow: hidden; border: 3px solid #ced4da; background-color: #000; aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center; color: white; }
+.webcam-video { width: 100%; height: 100%; object-fit: cover; display: none; }
+.btn-camera { background-color: #007bff; width: 100%; margin-bottom: 10px; }
+.btn-camera:hover { background-color: #0056b3; }
+.btn-scan { background-color: #17a2b8; width: 100%; margin-bottom: 15px; display: none; }
+.btn-scan:hover { background-color: #138496; }
+.face-status { text-align: center; font-weight: bold; font-size: 0.9em; margin-bottom: 15px; color: #dc3545; }
+
+/* --- NEW: Master Directory Table Styles --- */
+.table-container { overflow-x: auto; margin-top: 15px; border: 1px solid #dee2e6; border-radius: 8px; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+.admin-table th, .admin-table td { padding: 12px 15px; border-bottom: 1px solid #dee2e6; text-align: left; }
+.admin-table th { background-color: #f8f9fa; color: #495057; font-weight: bold; text-transform: uppercase; font-size: 0.85em; letter-spacing: 0.5px; }
+.admin-table tbody tr:hover { background-color: #f1f3f5; }
+.admin-table tbody tr:last-child td { border-bottom: none; }
+.badge { padding: 5px 10px; border-radius: 20px; font-size: 0.8em; font-weight: bold; color: white; display: inline-block; text-align: center; min-width: 40px; }
+.badge-success { background-color: #28a745; }
+.badge-danger { background-color: #dc3545; }
+.btn-refresh { background-color: #6c757d; margin-bottom: 10px; }
+.btn-refresh:hover { background-color: #5a6268; }
+
+/* Delete Button Styles */
+.btn-delete { background-color: #dc3545; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.85em; font-weight: bold; transition: 0.2s; }
+.btn-delete:hover { background-color: #c82333; }
+
+/* Admin Shift Dropdown */
+.shift-select { margin-bottom: 0; padding: 10px; }
+
+/* --- NEW: Biometric Bounding Box Overlay --- */
+.scanner-overlay { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 10; transform: scaleX(-1); }
+
+.webcam-container {
+    position: relative; /* THIS IS CRITICAL! Keeps the canvas pinned to the video */
+    width: 100%;
+    max-width: 400px; /* Or whatever width you are using */
+    margin: 0 auto;
+}
+
+/* --- Admin Dashboard Overrides --- */
+.btn-export { background-color: #28a745; margin-left: 10px; margin-bottom: 10px; }
+.btn-export:hover { background-color: #218838; }
+
+.flex-short { flex: 0.5; }
+.flex-long { flex: 1.5; }
+
+/* --- Manual DTR Save Button & Message --- */
+.btn-save-dtr { background-color: #dc3545; margin-top: 15px; width: 100%; }
+.btn-save-dtr:hover { background-color: #c82333; }
+
+.dtr-message-box { display: none; margin-top: 15px; text-align: center; font-weight: bold; }
+
+/* --- Print DTR Button --- */
+.btn-print { background-color: #17a2b8; margin-right: 5px; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.9em; }
+.btn-print:hover { background-color: #138496; }
+
+/* --- Batch Print Panel --- */
+.batch-print-row { align-items: flex-end; gap: 15px; }
+.flex-1 { flex: 1; }
+.btn-batch { background-color: #17a2b8; margin-bottom: 0; }
+.btn-batch:hover { background-color: #138496; }
+
+/* --- Database Maintenance Tool --- */
+.text-danger { color: #dc3545; }
+.text-muted-small { font-size: 0.85em; color: #666; margin-bottom: 15px; }
+.btn-danger { background-color: #dc3545; }
+.btn-danger:hover { background-color: #c82333; }
+
+/* --- Payroll Panel Layout --- */
+.admin-card-green { border-top-color: #28a745 !important; }
+.flex-row-bottom { align-items: flex-end; gap: 15px; }
+.flex-1 { flex: 1; }
+.btn-payroll { background-color: #28a745; margin-bottom: 0; }
+.btn-payroll:hover { background-color: #218838; }
+
+/* --- Edit Employee Modal --- */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; }
+.modal-content { background: white; padding: 25px; border-radius: 8px; width: 400px; max-width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+.modal-header { font-size: 1.2em; font-weight: bold; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; }
+.close-btn { cursor: pointer; font-size: 1.5em; color: #aaa; border: none; background: none; margin-top: -10px; }
+.close-btn:hover { color: #dc3545; }
+.btn-edit { background-color: #ffc107; color: #000; margin-right: 5px; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.9em; font-weight: bold; }
+.btn-edit:hover { background-color: #e0a800; }
+
+/* --- Edit Modal Helper Classes --- */
+.edit-emp-name { margin: 0 0 15px 0; font-size: 1.1em; color: #007bff; }
+.mt-15 { margin-top: 15px; }
+.checkbox-group-vertical { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; background: #f8f9fa; padding: 15px; border-radius: 6px; border: 1px solid #dee2e6; }
+.btn-save-edit { margin-top: 20px; width: 100%; }
+
+/* =========================================
+   PRE-PAYROLL STAGING MODAL STYLES
+   ========================================= */
+.staging-modal-overlay {
+    display: none; 
+    position: fixed; 
+    top: 0; left: 0; 
+    width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.6); 
+    z-index: 9999; 
+    justify-content: center; 
+    align-items: center;
+}
+
+.staging-modal-content {
+    background: white; 
+    padding: 25px; 
+    border-radius: 8px; 
+    width: 95%; 
+    max-width: 1200px; 
+    max-height: 90vh; 
+    display: flex; 
+    flex-direction: column;
+}
+
+.staging-title { margin-top: 0; color: #333; }
+.staging-subtitle { margin-bottom: 20px; }
+
+.staging-table-container {
+    overflow-y: auto; 
+    flex-grow: 1; 
+    border: 1px solid #ddd;
+}
+
+.staging-table {
+    width: 100%; 
+    border-collapse: collapse; 
+    text-align: center; 
+    font-size: 14px;
+}
+
+.staging-thead {
+    background: #2c3e50; 
+    color: white; 
+    position: sticky; 
+    top: 0; 
+    z-index: 10;
+}
+
+.staging-th { padding: 10px; border: 1px solid #ddd; }
+.staging-th-left { text-align: left; }
+.staging-th-dark { background: #34495e; }
+
+.staging-td { padding: 8px; border: 1px solid #ddd; }
+.staging-td-name { text-align: left; font-weight: bold; }
+.staging-td-gross { color: #28a745; font-weight: bold; }
+.staging-td-net { font-weight: bold; font-size: 16px; }
+
+.staging-checkbox { transform: scale(1.5); cursor: pointer; }
+.staging-input-number { width: 80px; text-align: right; padding: 4px; }
+
+.staging-footer {
+    margin-top: 20px; 
+    display: flex; 
+    justify-content: flex-end; 
+    gap: 10px;
+}
+
+.staging-btn-cancel {
+    padding: 10px 20px; 
+    cursor: pointer; 
+    border: 1px solid #ccc; 
+    background: #f8f9fa;
+}
+
+.staging-btn-confirm {
+    padding: 10px 20px; 
+    background: #28a745; 
+    color: white; 
+    border: none; 
+    cursor: pointer; 
+    font-weight: bold; 
+    border-radius: 4px;
+}
